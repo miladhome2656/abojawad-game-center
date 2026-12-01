@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MILAD GAME CENTER | رزرو آنلاین</title>
+<style>
+:root{--bg:#070b16;--card:#111b31;--ac:#3b82f6;--tx:#eaf0ff;--mu:#8fa0c4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,Vazirmatn,sans-serif;line-height:1.8}.wrap{max-width:860px;margin:0 auto;padding:24px}
+header{text-align:center;padding:42px 20px}header h1{font-size:34px;margin:0 0 8px;color:var(--ac)}header p{color:var(--mu);font-size:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:25px 0}
+.card{background:var(--card);border-radius:16px;padding:20px;border:1px solid #223}.card h3{margin:0 0 8px;color:var(--ac)}.card p{margin:0;color:var(--mu);font-size:14px}section{margin:35px 0}h2{color:var(--ac);border-inline-start:4px solid var(--ac);padding-inline-start:10px}
+form{background:var(--card);padding:24px;border-radius:16px;display:flex;flex-direction:column;gap:12px}label{font-size:14px;color:var(--mu)}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334;background:#0b1222;color:#fff;font-size:15px;font-family:inherit}button{padding:14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:16px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.ok{background:#14532d;color:#86efac;padding:14px;border-radius:10px;display:none;text-align:center}.error{color:#fca5a5;min-height:22px}footer{text-align:center;color:var(--mu);padding:30px;font-size:13px}
+@media(max-width:520px){.wrap{padding:14px}header{padding:28px 8px}header h1{font-size:28px}form{padding:16px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>🎮 MILAD GAME CENTER</h1><p>رزرو آنلاین وقت بازی — درخواست خود را ثبت کنید</p></header>
+<section class="grid">
+<div class="card"><h3>📅 رزرو آسان</h3><p>درخواست خرید وقت بازی را آنلاین ثبت کنید.</p></div>
+<div class="card"><h3>✅ بررسی مدیر</h3><p>درخواست شما برای بررسی به پنل مدیریت ارسال می‌شود.</p></div>
+<div class="card"><h3>⏱ تعرفه ساعتی</h3><p>مبلغ بر اساس تعرفه ثبت‌شده در سایت محاسبه می‌شود.</p></div>
+</section>
+<section id="book"><h2>🛒 درخواست خرید وقت بازی</h2>
+<form id="bform">
+<label for="f_name">نام</label><input name="name" id="f_name" required maxlength="60" placeholder="اسم شما">
+<label for="f_phone">شماره تماس</label><input name="phone" id="f_phone" required maxlength="30" inputmode="tel" dir="ltr" placeholder="شماره تماس">
+<label for="f_hours">چند ساعت می‌خواهید؟</label><select id="f_hours"><option value="1">۱ ساعت</option><option value="2">۲ ساعت</option><option value="3">۳ ساعت</option><option value="4">۴ ساعت</option><option value="5">۵ ساعت</option></select>
+<div style="background:#0b1222;border-radius:10px;padding:14px;text-align:center;font-size:18px">مبلغ قابل پرداخت: <b id="f_total" style="color:var(--ac)">در حال دریافت تعرفه...</b> تومان</div>
+<label for="f_note">توضیح (اختیاری)</label><textarea name="note" id="f_note" rows="2" maxlength="300" placeholder="مثلاً زمان موردنظر یا توضیح دیگر"></textarea>
+<label for="f_receipt">عکس رسید پرداخت (اختیاری)</label><input type="file" id="f_receipt" accept="image/jpeg,image/png,image/webp">
+<img id="f_preview" alt="پیش‌نمایش رسید" style="display:none;max-width:160px;border-radius:8px;margin-top:4px">
+<div id="formError" class="error" role="alert"></div><button type="submit" id="f_submit">ثبت درخواست خرید وقت</button>
+</form><div class="ok" id="okmsg">✅ درخواست شما ثبت شد و برای بررسی مدیر ارسال شد.</div>
+</section>
+<section><h2>📍 آدرس و تماس</h2><p style="color:var(--mu)">آدرس و شماره تماس مجموعه را پس از آماده‌شدن این اطلاعات وارد کنید.</p></section>
+<footer>MILAD GAME CENTER © <span id="y"></span> — سامانه درخواست رزرو آنلاین<br><a href="/admin" style="color:var(--mu);text-decoration:none">ورود مدیریت</a></footer>
+</div>
+<script>
+'use strict';
+document.getElementById('y').textContent=new Date().getFullYear();
+let PER_HOUR=30000, RECEIPT_B64=null;
+const $=id=>document.getElementById(id);
+function calcTotal(){const h=Number($('f_hours').value)||0;$('f_total').textContent=(h*PER_HOUR).toLocaleString('fa-IR');}
+fetch('/api/prices',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error();return r.json();}).then(p=>{if(Number(p.perHour)>0)PER_HOUR=Number(p.perHour);calcTotal();}).catch(()=>{$('f_total').textContent=(PER_HOUR).toLocaleString('fa-IR');});
+$('f_hours').addEventListener('change',calcTotal);calcTotal();
+$('f_receipt').addEventListener('change',e=>{
+  const file=e.target.files && e.target.files[0]; RECEIPT_B64=null; $('f_preview').style.display='none';
+  if(!file)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ $('formError').textContent='فقط تصویر JPG، PNG یا WEBP قابل قبول است.'; e.target.value=''; return; }
+  if(file.size>5*1024*1024){ $('formError').textContent='حجم تصویر باید کمتر از ۵ مگابایت باشد.'; e.target.value=''; return; }
+  const reader=new FileReader();
+  reader.onerror=()=>{$('formError').textContent='خواندن تصویر ناموفق بود.';};
+  reader.onload=ev=>{
+    const img=new Image();
+    img.onerror=()=>{$('formError').textContent='فایل تصویر معتبر نیست.';};
+    img.onload=()=>{
+      const maxW=900,scale=Math.min(1,maxW/img.width),cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      RECEIPT_B64=cv.toDataURL('image/jpeg',0.62);$('f_preview').src=RECEIPT_B64;$('f_preview').style.display='block';$('formError').textContent='';
+    };img.src=ev.target.result;
+  };reader.readAsDataURL(file);
+});
+$('bform').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('f_submit');btn.disabled=true;btn.textContent='در حال ارسال...';$('formError').textContent='';
+  try{
+    const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('f_name').value,phone:$('f_phone').value,hours:Number($('f_hours').value),note:$('f_note').value,receipt:RECEIPT_B64})});
+    const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||('خطای سرور '+response.status));
+    $('bform').style.display='none';$('okmsg').style.display='block';
+  }catch(error){$('formError').textContent='ثبت سفارش انجام نشد: '+error.message;btn.disabled=false;btn.textContent='ثبت درخواست خرید وقت';}
+});
+</script></body></html>
